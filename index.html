@@ -100,7 +100,7 @@ Starting my-app server on http://127.0.0.1:8080
 
       <section class="section" aria-labelledby="plugins">
         <h2 id="plugins">Plugins: list one, use it</h2>
-        <p class="muted">The core is small. Everything else is a plugin: one line in <code>app.php</code> when you want it, nothing loaded when you do not. Every plugin waits on the same event loop, so a worker never stalls on a database, an API, Redis or a model.</p>
+        <p class="muted">The core is small. Everything else is a plugin: one line in <code>app.php</code> when you want it, nothing loaded when you do not. Plugins that wait do it on the event loop: while one request waits for another API, Redis, S3 or a model’s reply, the worker serves the others.</p>
         <pre><code class="language-php">// app.php
 return App::configure(__DIR__)
     -&gt;withPlugins([
@@ -175,7 +175,7 @@ $reply = $actors-&gt;ask(Assistant::class, "user:{$user-&gt;id}", [
 
       <section class="section" aria-labelledby="runs">
         <h2 id="runs">Runs: work that outlives a deploy</h2>
-        <p class="muted">A run is work of many steps that carries on from where it was, across crashes, deploys and days of waiting. A finished step is never run twice. Sleeping and waiting for a person hold no worker: an agent can plan, search, pause for approval on Friday and write the report on Monday.</p>
+        <p class="muted">A run is work of many steps that carries on from where it was, across crashes, deploys and days of waiting. A step whose result was kept is not run again. Sleeping and waiting for a person hold no worker: an agent can plan, search, pause for approval on Friday and write the report on Monday.</p>
         <pre><code class="language-php">public function handle(Run $run, string $topic): string
 {
     $questions = $run-&gt;step('plan', fn () =&gt; $this-&gt;llm-&gt;plan($topic));
@@ -198,7 +198,7 @@ $reply = $actors-&gt;ask(Assistant::class, "user:{$user-&gt;id}", [
 
       <section class="section" aria-labelledby="mcp">
         <h2 id="mcp">MCP: your actions as tools for AI agents</h2>
-        <p class="muted">Give an agent your application. Actions you already wrote become Model Context Protocol tools, with resources and skills beside them, over Streamable HTTP and stdio. The same middleware guards them as guards your API.</p>
+        <p class="muted">Give an agent your application. Actions you already wrote become Model Context Protocol tools, with resources and skills beside them, over Streamable HTTP and stdio. Your API’s middleware guards them too.</p>
         <pre><code class="language-php">// routes/web.php
 Mcp::server('/mcp')
     -&gt;tools([ShowProduct::class, ListProducts::class])
@@ -226,7 +226,7 @@ $this-&gt;broadcast-&gt;to('orders.42')-&gt;send(['type' =&gt; 'status', 'status
 
       <section class="section" aria-labelledby="tide">
         <h2 id="tide">Tide: typed models when a row deserves one</h2>
-        <p class="muted">Typed properties and explicit relations, nothing guessed at runtime. Use a model for a row you read, change and save. Keep the query builder for joins, totals and reports.</p>
+        <p class="muted">Typed properties and relations declared on the model. Names follow conventions, <code>books</code> for <code>Book</code>, and one attribute states an exception. Use a model for a row you read, change and save. Keep the query builder for joins, totals and reports.</p>
         <pre><code class="language-php">final class Author extends Model
 {
     public int $id;
@@ -272,7 +272,7 @@ $page = Book::query()-&gt;orderBy('id')-&gt;paginate(20);</code></pre>
           <dt><a href="https://github.com/crabphp/redis">Redis</a></dt><dd>Cache, queue, sessions and broadcast carrier. Commands never hold the worker.</dd>
           <dt><a href="https://github.com/crabphp/s3">S3</a></dt><dd>S3, R2, MinIO, B2 or Spaces as a disk, through Crab’s own client. No AWS SDK.</dd>
           <dt><a href="https://github.com/crabphp/openapi">OpenAPI</a></dt><dd>An OpenAPI 3.1 document from your routes, validation and action signatures. Nothing added to a request.</dd>
-          <dt><a href="https://github.com/crabphp/sentry">Sentry</a></dt><dd>Logged errors sent to Sentry, Crab Trap or any compatible tracker. Secrets stripped, never in the way.</dd>
+          <dt><a href="https://github.com/crabphp/sentry">Sentry</a></dt><dd>Logged errors sent to Sentry or any compatible tracker. Secrets stripped, never in the way.</dd>
           <dt><a href="https://github.com/crabphp/clockwerk">Clockwerk</a></dt><dd>One page shows routes, the queue, scheduled tasks, workers and exceptions.</dd>
         </dl>
       </section>

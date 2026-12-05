@@ -185,6 +185,8 @@ details[open] > summary::after { content: " −"; }
 .toc > summary { color: var(--faint); }
 .toc ul { margin: 0; color: var(--muted); }
 .toc > ul { margin-top: calc(var(--lh) / 2); }
+/* The homepage lists its sections only where a third column fits. */
+.home-toc { display: none; }
 .doc :not(pre) > code { color: var(--strong); overflow-wrap: anywhere; }
 .doc table { display: block; overflow-x: auto; }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 3ch; margin-top: calc(var(--lh) * 3); }
@@ -213,6 +215,8 @@ details[open] > summary::after { content: " −"; }
   .toc[open] > summary::after { content: none; }
   .toc a { color: var(--muted); }
   .toc a:hover { color: var(--amber); }
+  main:has(> .home-toc) { position: relative; }
+  .home-toc { display: block; }
 }
 
 /* Narrow screens: the docs nav becomes a bar that stays at the top and opens into a menu. */

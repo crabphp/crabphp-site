@@ -104,7 +104,7 @@ test('landing-page blocks preserve their text and use declared CSS colours', asy
   const before = findAll(parseFragment(source), 'pre');
   const after = findAll(parseFragment(html), 'pre');
   assert.deepEqual(after.map(textContent), before.map(textContent));
-  assert.equal(after.filter((node) => attr(node, 'class')?.includes('highlights')).length, 11);
+  assert.equal(after.filter((node) => attr(node, 'class')?.includes('highlights')).length, 13);
   assert.ok(html.includes('var(--code-keyword)'));
   assert.match(html, /<pre class="mascot"/);
   for (const [, variable] of html.matchAll(/var\((--code-[a-z-]+)\)/g)) {

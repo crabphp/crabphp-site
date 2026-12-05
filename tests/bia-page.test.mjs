@@ -50,7 +50,7 @@ test('homepage introduces Bia before benchmarks and keeps the framework API-focu
   const tree = parse(html);
   const sections = findAll(findAll(tree, 'main')[0], 'section');
   const ids = sections.map((node) => attr(node, 'aria-labelledby'));
-  assert.ok(ids.indexOf('why') < ids.indexOf('showcase'));
+  assert.ok(ids.indexOf('endpoint') < ids.indexOf('showcase'));
   assert.ok(ids.indexOf('showcase') < ids.indexOf('benchmarks'));
   const showcase = sections.find((node) => attr(node, 'aria-labelledby') === 'showcase');
   assert.equal(textContent(findAll(showcase, 'h2')[0]), 'Built with CrabPHP');

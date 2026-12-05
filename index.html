@@ -18,6 +18,7 @@
       <nav aria-label="Primary navigation">
         <a href="/docs/">Docs</a>
         <a href="/bia/">Bia</a>
+        <a href="#plugins">Plugins</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="https://github.com/crabphp/framework">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
@@ -97,18 +98,183 @@ Starting my-app server on http://127.0.0.1:8080
         <p><a href="/docs/deployment/">Deployment guide <span aria-hidden="true">→</span></a></p>
       </section>
 
-      <section class="section" aria-labelledby="built">
-        <h2 id="built">Included</h2>
-        <ul>
-          <li><a href="/docs/routing/">Routing</a> <span class="muted">typed parameters and groups</span></li>
-          <li><a href="/docs/actions/">Actions</a> <span class="muted">classes that say what they need</span></li>
-          <li><a href="/docs/validation/">Validation</a> <span class="muted">input checked before your action</span></li>
-          <li><a href="/docs/database/">Database</a> <span class="muted">SQLite and MySQL, async when needed</span></li>
-          <li><a href="/docs/queues/">Queues</a> <span class="muted">durable work outside a request</span></li>
-          <li><a href="/docs/ai/">AI applications</a> <span class="muted">streaming, runs, and actors</span></li>
-          <li><a href="/docs/testing/">Testing</a> <span class="muted">requests without a server</span></li>
-          <li><a href="/docs/deployment/">Deployment</a> <span class="muted">a server you can operate</span></li>
-        </ul>
+      <section class="section" aria-labelledby="plugins">
+        <h2 id="plugins">Plugins: list one, use it</h2>
+        <p class="muted">The core is small. Everything else is a plugin: one line in <code>app.php</code> when you want it, nothing loaded when you do not. Every plugin waits on the same event loop, so a worker never stalls on a database, an API, Redis or a model.</p>
+        <pre><code class="language-php">// app.php
+return App::configure(__DIR__)
+    -&gt;withPlugins([
+        QueuePlugin::class,
+        RunsPlugin::class,      // after the queue, whose workers carry runs
+        BroadcastPlugin::class,
+        ActorsPlugin::class,    // after broadcast, whose carrier actors travel on
+        McpPlugin::class,
+        TidePlugin::class,
+    ])
+    -&gt;withRouting(routes: 'routes/web.php')
+    -&gt;create();</code></pre>
+        <p class="faint">Jump to <a href="#psx">PSX</a> · <a href="#actors">Actors</a> · <a href="#runs">Runs</a> · <a href="#mcp">MCP</a> · <a href="#live">Broadcasting</a> · <a href="#tide">Tide</a> · <a href="#more">the rest</a></p>
+        <p><a href="/docs/plugins/">How plugins work <span aria-hidden="true">→</span></a></p>
+      </section>
+
+      <section class="section" aria-labelledby="psx">
+        <h2 id="psx">PSX: PHP and React in one file</h2>
+        <p class="muted">A page is one <code>.psx</code> file. PHP at the top loads the data and handles the actions; the React component below gets typed props and typed calls into that PHP. The compiler splits the file: the PHP stays on the server, the browser gets TSX. No API layer to write twice, no types to keep in step by hand.</p>
+        <p class="faint">Preview: version 0.2, not production-ready yet.</p>
+        <pre><code class="language-vue">&lt;script lang="php"&gt;
+/** @return PageData&lt;PostDetail&gt;|Failure */
+function load(int $id, #[Inject] Posts $posts): PageData|Failure
+{
+    $post = $posts-&gt;find($id);
+    return $post === null ? Failure::notFound() : PageData::of($post);
+}
+
+/** @return ActionResult&lt;PostDetail&gt; */
+#[Action]
+function savePost(int $id, SavePost $input, #[Inject] Posts $posts): ActionResult
+{
+    $saved = $posts-&gt;save($id, $input);
+    return $saved === null
+        ? ActionResult::fail(Failure::conflict())
+        : ActionResult::ok($saved);
+}
+&lt;/script&gt;
+import type { Props } from '@psx/types/pages/Posts/Edit';
+
+export default function Edit({ data, scope }: Props) {
+    const save = $savePost.at(scope);   // typed: takes SavePost's fields
+}</code></pre>
+        <p><a href="https://github.com/crabphp/psx">PSX on GitHub <span aria-hidden="true">↗</span></a></p>
+      </section>
+
+      <section class="section" aria-labelledby="actors">
+        <h2 id="actors">Actors: one live process per key</h2>
+        <p class="muted">An actor runs once per key, <code>user:42</code> or <code>room:7</code>. It takes its messages one at a time and keeps its memory between them, so a chat keeps its history and a game room its state without a trip to the database. Ask it from any action. One process is enough to start; Redis spreads actors across workers and machines.</p>
+        <pre><code class="language-php">final readonly class Assistant
+{
+    public function __construct(private Llm $llm) {}
+
+    public function handle(Inbox $inbox, string $key): void
+    {
+        $history = [];
+        foreach ($inbox as $message) {
+            $history[] = ['role' =&gt; 'user', 'content' =&gt; $message-&gt;data['text']];
+            $answer = $this-&gt;llm-&gt;chat($history);
+            $history[] = ['role' =&gt; 'assistant', 'content' =&gt; $answer];
+            $message-&gt;reply(['answer' =&gt; $answer]);
+        }
+    }
+}
+
+// In an action: the same actor for this user, history intact.
+$reply = $actors-&gt;ask(Assistant::class, "user:{$user-&gt;id}", [
+    'text' =&gt; 'and in blue?',
+]);</code></pre>
+        <p><a href="https://github.com/crabphp/actors">Actors on GitHub <span aria-hidden="true">↗</span></a> · <a href="/docs/ai/">AI applications <span aria-hidden="true">→</span></a></p>
+      </section>
+
+      <section class="section" aria-labelledby="runs">
+        <h2 id="runs">Runs: work that outlives a deploy</h2>
+        <p class="muted">A run is work of many steps that carries on from where it was, across crashes, deploys and days of waiting. A finished step is never run twice. Sleeping and waiting for a person hold no worker: an agent can plan, search, pause for approval on Friday and write the report on Monday.</p>
+        <pre><code class="language-php">public function handle(Run $run, string $topic): string
+{
+    $questions = $run-&gt;step('plan', fn () =&gt; $this-&gt;llm-&gt;plan($topic));
+
+    $answers = [];
+    foreach ($questions as $i =&gt; $question) {
+        $answers[] = $run-&gt;step(
+            "search.{$i}",
+            fn () =&gt; $this-&gt;search-&gt;find($question),
+        );
+    }
+
+    $run-&gt;sleep('cool-down', 300);              // five minutes, holding no worker
+    $approved = $run-&gt;await('approval');        // until someone approves
+
+    return $run-&gt;step('report', fn () =&gt; $this-&gt;llm-&gt;report($answers, $approved));
+}</code></pre>
+        <p><a href="https://github.com/crabphp/runs">Runs on GitHub <span aria-hidden="true">↗</span></a> · <a href="/docs/ai/">AI applications <span aria-hidden="true">→</span></a></p>
+      </section>
+
+      <section class="section" aria-labelledby="mcp">
+        <h2 id="mcp">MCP: your actions as tools for AI agents</h2>
+        <p class="muted">Give an agent your application. Actions you already wrote become Model Context Protocol tools, with resources and skills beside them, over Streamable HTTP and stdio. The same middleware guards them as guards your API.</p>
+        <pre><code class="language-php">// routes/web.php
+Mcp::server('/mcp')
+    -&gt;tools([ShowProduct::class, ListProducts::class])
+    -&gt;resources([ProductResource::class])
+    -&gt;skills('resources/skills')
+    -&gt;middleware(TokenAuth::class)
+    -&gt;info('Shop', '1.4.0')
+    -&gt;instructions('Look a product up before changing it.');</code></pre>
+        <p><a href="https://github.com/crabphp/mcp">MCP on GitHub <span aria-hidden="true">↗</span></a></p>
+      </section>
+
+      <section class="section" aria-labelledby="live">
+        <h2 id="live">Broadcasting: live updates on the API’s port</h2>
+        <p class="muted">WebSockets share the API’s port, routes and middleware. Check who may watch, join a channel, and send to it from an action, a queue job or a scheduled task. While one socket waits, the worker serves everything else. Redis carries messages between servers.</p>
+        <pre><code class="language-php">// routes/web.php
+Route::websocket('/orders/{id}/live', WatchOrder::class);
+
+// In WatchOrder, once the user is checked against the order
+$socket-&gt;join("orders.{$id}");
+
+// Anywhere else, with Broadcaster $broadcast injected
+$this-&gt;broadcast-&gt;to('orders.42')-&gt;send(['type' =&gt; 'status', 'status' =&gt; 'shipped']);</code></pre>
+        <p><a href="/docs/broadcasting/">Broadcasting <span aria-hidden="true">→</span></a> · <a href="/docs/websockets/">WebSockets <span aria-hidden="true">→</span></a></p>
+      </section>
+
+      <section class="section" aria-labelledby="tide">
+        <h2 id="tide">Tide: typed models when a row deserves one</h2>
+        <p class="muted">Typed properties and explicit relations, nothing guessed at runtime. Use a model for a row you read, change and save. Keep the query builder for joins, totals and reports.</p>
+        <pre><code class="language-php">final class Author extends Model
+{
+    public int $id;
+
+    #[HasMany(Book::class)]
+    public array $books;
+
+    #[Count('books')]
+    public int $books_count;
+
+    public function __construct(public string $name) {}
+}
+
+$book = Book::findOrFail(1);                                 // or a 404
+$authors = Author::query()-&gt;withCount('books')-&gt;get();       // $author-&gt;books_count
+$page = Book::query()-&gt;orderBy('id')-&gt;paginate(20);</code></pre>
+        <p><a href="/docs/tide/">Tide guide <span aria-hidden="true">→</span></a></p>
+      </section>
+
+      <section class="section" aria-labelledby="more">
+        <h2 id="more">And the rest</h2>
+        <h3>Core, on without listing</h3>
+        <dl class="defs">
+          <dt><a href="/docs/database/">Database</a></dt><dd>Pooled MySQL and SQLite, a query builder that binds every value, migrations, async when needed.</dd>
+          <dt><a href="/docs/authentication/">Auth</a></dt><dd>A token in a header or a cookie, single-use tickets for WebSockets. Your user arrives as an action parameter.</dd>
+          <dt><a href="/docs/cache/">Cache</a></dt><dd>Keep a slow result by key and time to live: in files, the database or Redis.</dd>
+          <dt><a href="/docs/storage/">Storage</a></dt><dd>A local folder or an S3 bucket, with the same code.</dd>
+          <dt><a href="/docs/events/">Events</a></dt><dd>Dispatch once; listeners react without the code knowing them.</dd>
+          <dt><a href="/docs/http-client/">HTTP client</a></dt><dd>Call other APIs without holding the worker, or <a href="/docs/async/">several at once</a>.</dd>
+        </dl>
+        <h3>Optional, one line in app.php</h3>
+        <dl class="defs">
+          <dt><a href="/docs/queues/">Queue</a></dt><dd>Push a job and answer at once. A worker runs it, with retries.</dd>
+          <dt><a href="/docs/scheduling/">Schedule</a></dt><dd>Tasks declared in code, reviewed with it. No crontab; every few seconds if needed.</dd>
+          <dt><a href="/docs/broadcasting/">Broadcast</a></dt><dd>Channels for WebSockets, sent from any worker.</dd>
+          <dt><a href="/docs/authentication/">Token auth</a></dt><dd>API tokens kept in your database, revocable one by one.</dd>
+          <dt><a href="/docs/sessions/">Session</a></dt><dd>A little data per visit: a form of several steps, a message after a redirect.</dd>
+        </dl>
+        <h3>Packages</h3>
+        <dl class="defs">
+          <dt><a href="/docs/arc/">Arc</a></dt><dd>Server-rendered HTML with components, compiled to PHP closures. Experimental.</dd>
+          <dt><a href="https://github.com/crabphp/mail">Mail</a></dt><dd>SMTP or Cloudflare Email, sent now or through the queue. No Symfony Mailer.</dd>
+          <dt><a href="https://github.com/crabphp/redis">Redis</a></dt><dd>Cache, queue, sessions and broadcast carrier. Commands never hold the worker.</dd>
+          <dt><a href="https://github.com/crabphp/s3">S3</a></dt><dd>S3, R2, MinIO, B2 or Spaces as a disk, through Crab’s own client. No AWS SDK.</dd>
+          <dt><a href="https://github.com/crabphp/openapi">OpenAPI</a></dt><dd>An OpenAPI 3.1 document from your routes, validation and action signatures. Nothing added to a request.</dd>
+          <dt><a href="https://github.com/crabphp/sentry">Sentry</a></dt><dd>Logged errors sent to Sentry, Crab Trap or any compatible tracker. Secrets stripped, never in the way.</dd>
+          <dt><a href="https://github.com/crabphp/clockwerk">Clockwerk</a></dt><dd>One page shows routes, the queue, scheduled tasks, workers and exceptions.</dd>
+        </dl>
       </section>
 
       <section class="section" aria-labelledby="code">

@@ -4,7 +4,7 @@ The static CrabPHP homepage, Bia landing page and framework documentation site.
 
 ## Landing pages
 
-`index.html` presents Crab as a foundation for JSON APIs and services. Its **Built with CrabPHP** section introduces Bia and links to `/bia/`, a product page with a conversation example, features, installation, configuration and permissions. Bia's [README](https://github.com/crabphp/bia#readme) is the source for those product details; keep the page in step when its setup changes.
+`index.html` presents Crab as a foundation for JSON APIs and services. After the benchmarks and deployment, a **Plugins** showcase gives PSX, Actors, Runs, MCP, Broadcasting and Tide a section each, with real code from their READMEs, and lists every other core, optional and package plugin with a link. Keep its snippets in step with those sources; PSX carries a preview note while its README says it is not production-ready. Its **Built with CrabPHP** section introduces Bia and links to `/bia/`, a product page with a conversation example, features, installation, configuration and permissions. Bia's [README](https://github.com/crabphp/bia#readme) is the source for those product details; keep the page in step when its setup changes.
 
 Both pages are Vite HTML entry points, using the same stylesheet, build-time highlighting and cache versioning. `/bia` redirects to `/bia/`; the sitemap includes the product page. No browser JavaScript is required.
 

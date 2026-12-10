@@ -51,7 +51,7 @@ const nav = (current = null) => groups.map(({ title, pages }) => `<div><p>${esca
 const index = groups.map(({ title, pages }) => `<h2>${escapeHtml(title)}</h2><ul>${pages.map((page) => `<li><a href="${page.external ? page.href : pageUrl(page.file)}">${escapeHtml(page.title)}</a>${page.external ? ' <span aria-hidden="true">↗</span>' : ''}</li>`).join('')}</ul>`).join('');
 const docsIndexBody = `<main id="main" class="page">
   <h1>Documentation</h1>
-  <p class="lede">Crab is a minimal PHP framework for JSON APIs and services. It gives a long-lived application routing, typed actions, validation, databases, queues, authentication and streaming. Start with installation, then follow the links as your application grows.</p>
+  <p class="lede">Crab is a minimal PHP framework for long-lived JSON APIs and services, with routing, typed actions, validation, databases, queues, authentication, and streaming built in. Start with installation, then follow the guides as your app grows.</p>
   <p class="muted"><a href="/docs/views/">Views with Arc</a> are experimental, may change without backward compatibility, and must not be used in production.</p>
   ${index}
 </main>`;

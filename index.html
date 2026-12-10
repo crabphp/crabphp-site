@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
-  <meta name="description" content="Crab is fast, easy PHP for JSON APIs and services. A long-lived server with typed actions, validation, databases, queues and streaming.">
+  <meta name="description" content="Crab is a fast, simple PHP framework for JSON APIs and services. A long-lived server with typed actions, validation, databases, queues, and streaming.">
   <title>Crab — fast, easy PHP for APIs and services</title>
   <link rel="preload" href="/assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -44,7 +44,7 @@
       <pre class="mascot" role="img" aria-label="Cua, the Crab mascot: a small crab with its claws raised">▙▟▗▄▄▄▄▄▖▙▟
  ▝<span class="eyes">█▄███▄█</span>▘</pre>
       <h1>Make PHP great again <span class="cursor" aria-hidden="true">█</span></h1>
-      <p class="lede">Fast to run, easy to use, and small enough to understand. Crab gives long-lived PHP applications a clear foundation for JSON APIs, services, and the work around them.</p>
+      <p class="lede">Fast to run, easy to use, and small enough to keep in your head. Crab is a long-lived PHP framework for JSON APIs, background jobs, and real-time services.</p>
       <pre><code class="language-sh">composer create-project crabphp/crab my-app
 cd my-app
 php cua dev</code></pre>
@@ -52,7 +52,7 @@ php cua dev</code></pre>
 
       <section class="section" aria-labelledby="endpoint">
         <h2 id="endpoint">An endpoint, start to finish</h2>
-        <p class="muted">A route points at an action. The action asks for what it needs: a database, the caller, input of a given shape. Crab checks the input before your code runs and answers <code>422</code> with the reasons when it does not fit. A test calls the application directly, without a server.</p>
+        <p class="muted">Routes map to action classes. Each action declares what it needs: a database, the current user, or a typed input object. Crab validates the input before your code runs and returns a <code>422</code> with error details if validation fails. Tests call your app directly, without booting a server.</p>
         <pre><code class="language-php">// routes/web.php
 Route::post('/orders', PlaceOrder::class);
 
@@ -94,7 +94,7 @@ $api-&gt;post('/orders', ['sku' =&gt; 'MUG-1', 'quantity' =&gt; 0])-&gt;assertSt
 
       <section class="section" aria-labelledby="showcase">
         <h2 id="showcase">Built with CrabPHP</h2>
-        <p class="muted">Bia is a coding agent for the terminal, written in PHP on Crab’s engine. It reads your code, makes the change and runs the tests with the model you choose, and keeps each conversation so you can pick it up later.</p>
+        <p class="muted">Bia is a terminal coding agent written in PHP on Crab’s engine. It reads your codebase, edits files, and runs tests with whichever model you choose, saving every conversation so you can pick it up later.</p>
         <p><a href="/bia/">Meet Bia <span aria-hidden="true">→</span></a></p>
       </section>
 
@@ -121,13 +121,13 @@ $api-&gt;post('/orders', ['sku' =&gt; 'MUG-1', 'quantity' =&gt; 0])-&gt;assertSt
             </tbody>
           </table>
         </div>
-        <p class="faint">Intel Core i5-9400F, 2 CPU and 2 GiB of memory per app on a shared host. Separate runs, not one simultaneous comparison: the PHP frameworks on 2026-11-10, ReactPHP and AMP on 2026-11-11, Next.js on 2026-11-19 and Laravel Rust on 2026-12-04, Hello only. ReactPHP and AMP are HTTP libraries, not frameworks. Next.js and Laravel Rust are not PHP; they sit under Crab for comparison, not by rank.</p>
+        <p class="faint">Measured on an Intel Core i5-9400F with 2 CPUs and 2 GiB of memory per app on a shared host. These were separate runs rather than one simultaneous comparison: PHP frameworks on 2026-11-10, ReactPHP and AMP on 2026-11-11, Next.js on 2026-11-19, and Laravel Rust on 2026-12-04 (Hello only). ReactPHP and AMP are HTTP libraries, not full frameworks. Next.js and Laravel Rust aren’t PHP; they sit below Crab for reference, not by rank.</p>
         <p class="faint">Results: <a href="https://github.com/crabphp/benchmarks/tree/main/results/20261110T104256Z">PHP frameworks</a> · <a href="https://github.com/crabphp/benchmarks/tree/main/results/20261111T055316Z">ReactPHP and AMP</a> · <a href="https://github.com/crabphp/benchmarks/tree/main/results/20261119T163654Z">Next.js</a> · <a href="https://github.com/crabphp/benchmarks/tree/main/results/20261204T072858Z">Laravel Rust</a> · <a href="https://github.com/crabphp/benchmarks">Run it yourself <span aria-hidden="true">↗</span></a></p>
       </section>
 
       <section class="section" aria-labelledby="deploy">
         <h2 id="deploy">Running it</h2>
-        <p class="muted">Crab is a server, not a script run once per request. Your code loads once and stays loaded. While one request waits on another API, Redis or a model, the same worker serves the others. HTTP, queue workers and the scheduler start with one command: no PHP-FPM, Supervisor, systemd unit per worker or crontab line.</p>
+        <p class="muted">Crab runs as a long-lived server instead of booting from scratch on every request. Your code loads once and stays in memory. While one request waits on an external API, Redis, or an LLM, the same worker keeps serving other requests. HTTP, queue workers, and the scheduler all start with one command: no PHP-FPM, Supervisor, per-worker systemd units, or cron jobs to configure.</p>
         <pre><code class="language-text">$ php cua start --daemon
 Starting my-app server on http://127.0.0.1:8080
 
@@ -136,18 +136,18 @@ Starting my-app server on http://127.0.0.1:8080
   queue     3        queue:work: mail x1, default x2
   schedule  1        schedule:work</code></pre>
         <dl class="defs">
-          <dt>--daemon</dt><dd>Runs in the background and returns once it is up. A worker that dies is started again.</dd>
-          <dt>reload</dt><dd>HTTP, the queue and the scheduler get the new code together, without refusing a connection.</dd>
-          <dt>status</dt><dd>Every worker, what it has handled and its memory, in one table.</dd>
+          <dt>--daemon</dt><dd>Starts in the background and returns once ready. Crashed workers restart automatically.</dd>
+          <dt>reload</dt><dd>Reloads HTTP, queue, and scheduler workers with new code without dropping connections.</dd>
+          <dt>status</dt><dd>Shows every worker, how many requests it has handled, and its memory usage in one table.</dd>
         </dl>
         <p><a href="/docs/deployment/">Deployment <span aria-hidden="true">→</span></a></p>
       </section>
 
       <section class="section" aria-labelledby="ai">
         <h2 id="ai">AI applications</h2>
-        <p class="muted">An AI application spends most of its time waiting: for the model’s next word, for a tool it called, for a person to approve. Three packages give each kind of waiting its own shape.</p>
+        <p class="muted">AI apps spend most of their time waiting: for the next token from a model, a tool call to finish, or a person to approve a step. Crab has three packages built for these workloads.</p>
         <h3>Actors</h3>
-        <p class="muted">One actor per key, such as a user or a chat room. It takes its messages one at a time and keeps its memory between them, so a conversation’s history lives in the actor, not in a table.</p>
+        <p class="muted">One stateful actor per key, such as a user or a chat room. It handles messages one at a time and keeps its state in memory, so conversation history can live right in the actor instead of a database table.</p>
         <pre><code class="language-php">final readonly class Assistant
 {
     public function __construct(private Llm $llm)
@@ -171,7 +171,7 @@ $reply = $actors-&gt;ask(Assistant::class, "user:{$user-&gt;id}", [
     'text' =&gt; 'and in blue?',
 ]);</code></pre>
         <h3>Runs</h3>
-        <p class="muted">Work of many steps that carries on after a crash or a deploy. Each step’s result is kept, so a resumed run skips what is done. A run can sleep, or wait days for a person, without holding a worker.</p>
+        <p class="muted">Multi-step workflows that survive crashes and deploys. Each step’s result is saved, so a resumed run skips work that already finished. A run can sleep or wait days for human approval without tying up a worker.</p>
         <pre><code class="language-php">public function handle(Run $run, string $topic): string
 {
     $questions = $run-&gt;step('plan', fn () =&gt; $this-&gt;llm-&gt;plan($topic));
@@ -189,7 +189,7 @@ $reply = $actors-&gt;ask(Assistant::class, "user:{$user-&gt;id}", [
     return $run-&gt;step('report', fn () =&gt; $this-&gt;llm-&gt;report($answers, $approved));
 }</code></pre>
         <h3>MCP</h3>
-        <p class="muted">Your actions, served to AI agents as Model Context Protocol tools, with resources and skills, over HTTP or stdio and behind your own middleware.</p>
+        <p class="muted">Expose your actions to AI agents as Model Context Protocol (MCP) tools, with resources and skills, over HTTP or stdio and behind your existing middleware.</p>
         <pre><code class="language-php">Mcp::server('/mcp')
     -&gt;tools([ShowProduct::class, ListProducts::class])
     -&gt;resources([ProductResource::class])
@@ -199,7 +199,7 @@ $reply = $actors-&gt;ask(Assistant::class, "user:{$user-&gt;id}", [
 
       <section class="section" aria-labelledby="live">
         <h2 id="live">Live updates</h2>
-        <p class="muted">WebSockets use the API’s port, routes and middleware. An action checks who may listen and joins a channel. A request, a queue job or a scheduled task sends to it. Redis carries the messages when there is more than one server.</p>
+        <p class="muted">WebSockets share the same port, routing, and middleware as your API. Authorize a connection in an action, subscribe it to a channel, and push updates from any HTTP request, queue job, or scheduled task. Running multiple servers? Redis syncs messages across them.</p>
         <pre><code class="language-php">// routes/web.php
 Route::websocket('/orders/{id}/live', WatchOrder::class);
 
@@ -213,7 +213,7 @@ $this-&gt;broadcast-&gt;to('orders.42')-&gt;send(['status' =&gt; 'shipped']);</c
 
       <section class="section" aria-labelledby="data">
         <h2 id="data">Data</h2>
-        <p class="muted">MySQL or SQLite, through pooled connections. Rows are plain arrays from a query builder that binds every value. When a row is something you load, change and save, Tide gives it a typed model.</p>
+        <p class="muted">Connect to MySQL or SQLite with pooled connections. The query builder binds every parameter and returns plain arrays. When you want typed models and relations, add Tide.</p>
         <pre><code class="language-php">$posts = $db-&gt;table('posts')
     -&gt;join('users', 'users.id', 'posts.user_id')
     -&gt;select('posts.id', 'posts.title', 'users.name as author')
@@ -241,9 +241,9 @@ $author-&gt;save();</code></pre>
 
       <section class="section" aria-labelledby="pages">
         <h2 id="pages">Pages</h2>
-        <p class="muted">Crab is built for APIs. When an application needs pages as well, two packages serve them. Both are early.</p>
+        <p class="muted">Crab is built for APIs first. If you also need HTML pages, two optional packages cover that. Both are still early.</p>
         <h3>PSX</h3>
-        <p class="muted">A page’s PHP and its React component in one <code>.psx</code> file. The PHP loads data and handles actions on the server; the component gets typed props and typed calls to it. Version 0.2, not production-ready.</p>
+        <p class="muted">Put a page’s server-side PHP and React component in one <code>.psx</code> file. PHP loads data and handles actions on the server, while React gets typed props and typed calls back to those actions. Version 0.2, not production-ready.</p>
         <pre><code class="language-vue">&lt;script lang="php"&gt;
 function load(int $id, #[Inject] Posts $posts): PageData|Failure
 {
@@ -264,7 +264,7 @@ export default function Edit({ data, scope }: Props) {
     const save = $savePost.at(scope);
 }</code></pre>
         <h3>Arc</h3>
-        <p class="muted">Server-rendered HTML with layouts and components, compiled to PHP closures that a worker loads once. Experimental.</p>
+        <p class="muted">Server-rendered HTML templates with layouts and components, compiled into PHP closures that load once per worker. Experimental.</p>
         <pre><code class="language-html">&lt;Layout title="Catalogue"&gt;
     &lt;h1&gt;{{ $category }}&lt;/h1&gt;
     @foreach($products as $product)
@@ -276,7 +276,7 @@ export default function Edit({ data, scope }: Props) {
 
       <section class="section" aria-labelledby="plugins">
         <h2 id="plugins">Plugins</h2>
-        <p class="muted">Beyond routing, actions and validation, Crab is made of plugins. The core ones are on in every application. The others, and those from packages, are one line each in <code>app.php</code>.</p>
+        <p class="muted">Beyond routing, actions, and validation, everything in Crab is a plugin. Core plugins are enabled by default. Optional plugins and packages are each a single line in <code>app.php</code>.</p>
         <pre><code class="language-php">// app.php
 return App::configure(__DIR__)
     -&gt;withPlugins([
@@ -290,42 +290,42 @@ return App::configure(__DIR__)
     -&gt;create();</code></pre>
         <h3>Core</h3>
         <dl class="defs">
-          <dt><a href="/docs/database/">Database</a></dt><dd>Pooled MySQL and SQLite, a query builder, migrations.</dd>
-          <dt><a href="/docs/authentication/">Auth</a></dt><dd>Tokens in a header or a cookie; single-use tickets for WebSockets.</dd>
-          <dt><a href="/docs/cache/">Cache</a></dt><dd>Slow results kept by key and time to live, in files, the database or Redis.</dd>
-          <dt><a href="/docs/storage/">Storage</a></dt><dd>Files in a local folder or an S3 bucket, with the same code.</dd>
-          <dt><a href="/docs/events/">Events</a></dt><dd>Dispatch once; listeners react.</dd>
-          <dt><a href="/docs/http-client/">HTTP client</a></dt><dd>Calls to other APIs that do not hold the worker, one or <a href="/docs/async/">several at once</a>.</dd>
+          <dt><a href="/docs/database/">Database</a></dt><dd>Connection-pooled MySQL and SQLite, a query builder, and migrations.</dd>
+          <dt><a href="/docs/authentication/">Auth</a></dt><dd>Header or cookie authentication, plus single-use tickets for WebSockets.</dd>
+          <dt><a href="/docs/cache/">Cache</a></dt><dd>Key-value caching with TTL, backed by files, your database, or Redis.</dd>
+          <dt><a href="/docs/storage/">Storage</a></dt><dd>Read and write files locally or on S3 using the same API.</dd>
+          <dt><a href="/docs/events/">Events</a></dt><dd>Dispatch events and handle them with decoupled listeners.</dd>
+          <dt><a href="/docs/http-client/">HTTP client</a></dt><dd>Non-blocking HTTP calls to external APIs, one at a time or <a href="/docs/async/">in parallel</a>.</dd>
         </dl>
         <h3>Optional</h3>
         <dl class="defs">
-          <dt><a href="/docs/queues/">Queue</a></dt><dd>Jobs run outside the request, with retries.</dd>
-          <dt><a href="/docs/scheduling/">Schedule</a></dt><dd>Tasks declared in code, down to every few seconds. No crontab.</dd>
-          <dt><a href="/docs/broadcasting/">Broadcast</a></dt><dd>Channels for WebSockets.</dd>
-          <dt><a href="/docs/authentication/">Token auth</a></dt><dd>API tokens stored in your database, revoked one by one.</dd>
-          <dt><a href="/docs/sessions/">Session</a></dt><dd>A little data per browser visit.</dd>
+          <dt><a href="/docs/queues/">Queue</a></dt><dd>Background jobs with automatic retries.</dd>
+          <dt><a href="/docs/scheduling/">Schedule</a></dt><dd>Recurring tasks defined in code, down to every few seconds. No crontab needed.</dd>
+          <dt><a href="/docs/broadcasting/">Broadcast</a></dt><dd>Pub/sub channels for WebSockets.</dd>
+          <dt><a href="/docs/authentication/">Token auth</a></dt><dd>Database-backed API tokens that can be revoked individually.</dd>
+          <dt><a href="/docs/sessions/">Session</a></dt><dd>Per-visit browser session state.</dd>
         </dl>
         <h3>Packages</h3>
         <dl class="defs">
-          <dt><a href="https://github.com/crabphp/actors">Actors</a></dt><dd>One process with memory per key.</dd>
-          <dt><a href="https://github.com/crabphp/runs">Runs</a></dt><dd>Durable work of many steps.</dd>
-          <dt><a href="https://github.com/crabphp/mcp">MCP</a></dt><dd>Actions as tools for AI agents.</dd>
+          <dt><a href="https://github.com/crabphp/actors">Actors</a></dt><dd>Stateful, single-threaded actors keyed by ID.</dd>
+          <dt><a href="https://github.com/crabphp/runs">Runs</a></dt><dd>Durable, multi-step workflows that survive restarts.</dd>
+          <dt><a href="https://github.com/crabphp/mcp">MCP</a></dt><dd>Expose actions as tools for AI agents.</dd>
           <dt><a href="/docs/tide/">Tide</a></dt><dd>Typed models and relations.</dd>
           <dt><a href="https://github.com/crabphp/psx">PSX</a></dt><dd>PHP and React pages in one file. Preview.</dd>
           <dt><a href="/docs/arc/">Arc</a></dt><dd>Server-rendered HTML components. Experimental.</dd>
-          <dt><a href="https://github.com/crabphp/mail">Mail</a></dt><dd>SMTP or Cloudflare Email, now or through the queue.</dd>
-          <dt><a href="https://github.com/crabphp/redis">Redis</a></dt><dd>Cache, queue, sessions and broadcast on Redis.</dd>
-          <dt><a href="https://github.com/crabphp/s3">S3</a></dt><dd>S3, R2, MinIO, B2 or Spaces as a disk. No AWS SDK.</dd>
-          <dt><a href="https://github.com/crabphp/openapi">OpenAPI</a></dt><dd>An OpenAPI 3.1 document from your routes and validation.</dd>
-          <dt><a href="https://github.com/crabphp/sentry">Sentry</a></dt><dd>Errors sent to Sentry or a compatible tracker.</dd>
-          <dt><a href="https://github.com/crabphp/clockwerk">Clockwerk</a></dt><dd>A dashboard for routes, queues, tasks, workers and errors.</dd>
+          <dt><a href="https://github.com/crabphp/mail">Mail</a></dt><dd>Send mail via SMTP or Cloudflare Email, immediately or through the queue.</dd>
+          <dt><a href="https://github.com/crabphp/redis">Redis</a></dt><dd>Redis driver for cache, queues, sessions, and broadcasting.</dd>
+          <dt><a href="https://github.com/crabphp/s3">S3</a></dt><dd>Use S3, R2, MinIO, B2, or Spaces for storage. No AWS SDK required.</dd>
+          <dt><a href="https://github.com/crabphp/openapi">OpenAPI</a></dt><dd>Generate an OpenAPI 3.1 spec from your routes and validation rules.</dd>
+          <dt><a href="https://github.com/crabphp/sentry">Sentry</a></dt><dd>Send errors to Sentry or any compatible tracker.</dd>
+          <dt><a href="https://github.com/crabphp/clockwerk">Clockwerk</a></dt><dd>A dashboard for routes, queues, tasks, workers, and errors.</dd>
         </dl>
         <p><a href="/docs/plugins/">Plugins <span aria-hidden="true">→</span></a></p>
       </section>
 
       <section class="section" aria-labelledby="agents">
         <h2 id="agents">Written for agents</h2>
-        <p class="muted">Explicit types, no hidden state, one way to do each thing. What makes code easy for a person to read makes it easy for a coding agent to get right.</p>
+        <p class="muted">Explicit types, no hidden state, and one clear way to do things. Code that’s easy for people to read is also easy for coding agents to get right.</p>
         <pre><code class="language-text">$ php cua describe routes
 routes
   POST /orders -&gt; App\Actions\PlaceOrder via Crab\Auth\TokenAuth
@@ -334,10 +334,10 @@ routes
   GET /products/{id} -&gt; App\Actions\ShowProduct
     {id}: int</code></pre>
         <dl class="defs">
-          <dt>describe</dt><dd>The whole application in one read: routes and what each takes, middleware, commands, schedule, listeners, databases and settings, one thing per line. <code>--json</code> gives JSON Schema.</dd>
-          <dt>AGENTS.md</dt><dd>Every new application ships with one: where things go, the rules a long-lived server needs, and how to check the work.</dd>
-          <dt>Preflight</dt><dd><code>describe app</code> lists settings that do not fit and services that cannot be made, before <code>start</code> refuses them.</dd>
-          <dt>Markdown</dt><dd>The guide is plain Markdown, in <code>vendor/crabphp/framework/docs/</code> and at <a href="/llms.txt">/llms.txt</a>.</dd>
+          <dt>describe</dt><dd>Inspect your entire app in one command: routes and their inputs, middleware, commands, schedules, listeners, databases, and config. Add <code>--json</code> for JSON Schema output.</dd>
+          <dt>AGENTS.md</dt><dd>Included in every new project. Covers project layout, rules for a long-lived server, and how to verify changes.</dd>
+          <dt>Preflight</dt><dd><code>describe app</code> catches invalid config and missing dependencies before <code>start</code> fails on them.</dd>
+          <dt>Markdown</dt><dd>All docs ship as plain Markdown in <code>vendor/crabphp/framework/docs/</code> and at <a href="/llms.txt">/llms.txt</a>.</dd>
         </dl>
         <p><a href="/docs/console/#describing-the-application">Describing the application <span aria-hidden="true">→</span></a></p>
       </section>

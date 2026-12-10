@@ -26,13 +26,13 @@
       <pre class="mascot" role="img" aria-label="Bia's cat mascot">▙▄▄▄▄▄▟
 █▙███▟█</pre>
       <h1>Bia — a coding agent for your terminal <span class="cursor" aria-hidden="true">█</span></h1>
-      <p class="lede">Read the code. Make the change. Run the tests. Bia works in your project, streams its replies, and keeps the conversation so you can pick it up later.</p>
+      <p class="lede">Reads your code, makes changes, and runs your tests. Bia works right in your project, streams replies, and saves every conversation so you can pick up where you left off.</p>
       <p class="muted">Bring your own model. Use it on any codebase. Open source and MIT licensed.</p>
       <p><a href="#install">Install Bia <span aria-hidden="true">→</span></a> · <a href="https://github.com/crabphp/bia">Read the source <span aria-hidden="true">↗</span></a></p>
 
       <section class="section" aria-labelledby="conversation">
         <h2 id="conversation">From a failing test to a fix</h2>
-        <p class="muted">Ask in plain language. Follow the files it reads, the diff it makes and the commands it runs.</p>
+        <p class="muted">Ask in plain language. Watch every file it reads, diff it makes, and command it runs.</p>
         <pre><code class="language-text">› fix the failing test
 
 • Explored
@@ -50,12 +50,12 @@ Fixed: add() subtracted.</code></pre>
       <section class="section" aria-labelledby="features">
         <h2 id="features">Your project. Your tools. Your model.</h2>
         <dl class="defs">
-          <dt>Coding tools</dt><dd>Read and search files, make exact edits, apply patches, run commands and inspect the git diff. Read-only calls can run concurrently.</dd>
-          <dt>Your models</dt><dd>Use OpenAI-compatible APIs, including OpenAI, OpenRouter, Ollama and LM Studio. Switch models in the same conversation; configure fallbacks when a provider is unavailable.</dd>
+          <dt>Coding tools</dt><dd>Read and search files, make targeted edits, apply patches, run commands, and inspect git diffs. Read-only calls run in parallel.</dd>
+          <dt>Your models</dt><dd>Works with OpenAI-compatible APIs, including OpenAI, OpenRouter, Ollama, and LM Studio. Switch models mid-conversation, or set up fallbacks if a provider goes down.</dd>
           <dt>Pick up later</dt><dd>Conversations are saved locally in SQLite. Resume one, fork it to try another direction, or export it as JSONL.</dd>
-          <dt>Long tasks</dt><dd>No fixed limit on model/tool steps in a turn. Older context is summarized when needed. Bia works until the model finishes, you stop it, or an error ends the turn.</dd>
-          <dt>Project context</dt><dd>Reads your AGENTS.md instructions. Keeps memories between sessions as plain files you can inspect, edit or delete.</dd>
-          <dt>Stay in control</dt><dd>Send another message while it works to steer the next step. Press Esc to stop the turn, its model request and running commands.</dd>
+          <dt>Long tasks</dt><dd>No fixed limit on model/tool steps in a turn. Older context is summarized when needed, so Bia keeps going until the model finishes, you stop it, or an error ends the turn.</dd>
+          <dt>Project context</dt><dd>Reads your <code>AGENTS.md</code> automatically and stores session memories as plain files you can inspect, edit, or delete.</dd>
+          <dt>Stay in control</dt><dd>Send a message while Bia is working to steer its next step. Press Esc to stop the turn, cancel the model request, and kill running commands.</dd>
           <dt>Make it yours</dt><dd>Add skills, connect MCP servers, or ask Bia to write a plugin with a new slash command or tool.</dd>
         </dl>
         <p><a href="https://github.com/crabphp/bia#features">Explore the features <span aria-hidden="true">↗</span></a></p>
@@ -63,17 +63,17 @@ Fixed: add() subtracted.</code></pre>
 
       <section class="section" aria-labelledby="install">
         <h2 id="install">Install Bia</h2>
-        <p class="muted">The prebuilt binary includes PHP. No PHP or Composer installation needed. Linux and macOS, Intel or ARM; on Windows, use WSL.</p>
+        <p class="muted">The prebuilt binary bundles PHP, so you don’t need PHP or Composer installed. Linux and macOS, Intel or ARM; on Windows, use WSL.</p>
         <pre><code class="language-sh">curl -fsSL https://raw.githubusercontent.com/crabphp/bia/main/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 bia doctor</code></pre>
-        <p class="muted">The installer checks the download against the release's SHA256SUMS and installs to <code>~/.local/bin</code>. Add the PATH line to your shell's startup file if needed. Install <code>git</code> and <code>ripgrep</code> for patches, diffs and search; <code>bia doctor</code> checks what is available.</p>
+        <p class="muted">The installer verifies the download against the release’s SHA256SUMS and installs to <code>~/.local/bin</code>. Add the <code>PATH</code> line to your shell profile if needed. Install <code>git</code> and <code>ripgrep</code> for patches, diffs, and search. Run <code>bia doctor</code> to check what’s available.</p>
         <p><a href="https://github.com/crabphp/bia/blob/main/install.sh">Inspect the installer <span aria-hidden="true">↗</span></a> · <a href="https://github.com/crabphp/bia#from-source-with-composer">Build from source <span aria-hidden="true">↗</span></a></p>
 
         <h3>Connect a model</h3>
         <p class="muted">Create your global config:</p>
         <pre><code class="language-sh">bia init --global</code></pre>
-        <p class="muted">In <code>~/.bia/config.php</code>, set your provider's key and choose a model. For example, these entries inside the returned array use OpenAI and read the key from your environment:</p>
+        <p class="muted">Open <code>~/.bia/config.php</code>, add your provider’s API key, and pick a model. For example, to use OpenAI with an environment variable:</p>
         <pre><code class="language-php">'providers' =&gt; [
     'openai' =&gt; ['api_key' =&gt; env('OPENAI_API_KEY')],
 ],
@@ -81,21 +81,21 @@ bia doctor</code></pre>
         <p class="muted">Set <code>OPENAI_API_KEY</code> in your shell environment, then start in your project:</p>
         <pre><code class="language-sh">cd ~/code/my-project
 bia "explain the structure of this repository"</code></pre>
-        <p class="muted">Run <code>bia</code> without a prompt for an interactive conversation, <code>bia resume</code> to continue one, and <code>bia update</code> to update an installed binary.</p>
+        <p class="muted">Run <code>bia</code> with no prompt for an interactive session, <code>bia resume</code> to pick up where you left off, and <code>bia update</code> to upgrade.</p>
         <p><a href="https://github.com/crabphp/bia#configuration">Other providers and configuration <span aria-hidden="true">↗</span></a></p>
       </section>
 
       <section class="section" aria-labelledby="permissions">
         <h2 id="permissions">Know what it can do</h2>
-        <blockquote><p>Bia is not a sandbox. Tools run with full permission by default, and shell commands have your access to the machine. Review the changes it makes. Set read, write or shell permissions to <code>ask</code> or <code>deny</code> when you need tighter control.</p></blockquote>
+        <blockquote><p>Bia is not a sandbox. Tools run with full permission by default, and shell commands run with your user privileges. Review its changes, and set read, write, or shell permissions to <code>ask</code> or <code>deny</code> when you want tighter control.</p></blockquote>
         <p class="muted">Bia is an early-stage project. It supports OpenAI-compatible Chat Completions and Responses APIs, not native Anthropic Messages or Gemini APIs. Commands run without an interactive terminal.</p>
         <p><a href="https://github.com/crabphp/bia#permissions">Permissions <span aria-hidden="true">↗</span></a> · <a href="https://github.com/crabphp/bia#status-and-limits">Status and limits <span aria-hidden="true">↗</span></a></p>
       </section>
 
       <section class="section" aria-labelledby="powered-by">
         <h2 id="powered-by">Built with CrabPHP</h2>
-        <p class="muted">Bia is written in PHP 8.4 on Crab's engine. The event loop coordinates the work, the HTTP client streams model replies, and cancellable subprocesses run the commands. It starts no web application to have a conversation.</p>
-        <p class="muted">A terminal agent, built from the same foundation as Crab's JSON APIs and services.</p>
+        <p class="muted">Bia is written in PHP 8.4 on Crab’s engine. The event loop coordinates tool calls, the HTTP client streams model replies, and cancellable subprocesses run shell commands, with no web server needed.</p>
+        <p class="muted">A terminal agent built on the same foundation as Crab’s JSON APIs and services.</p>
         <p><a href="/">Meet Crab <span aria-hidden="true">→</span></a> · <a href="/docs/">Framework documentation <span aria-hidden="true">→</span></a></p>
       </section>
     </main>

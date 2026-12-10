@@ -28,16 +28,16 @@
       <aside class="toc-rail home-toc" aria-label="On this page">
         <details class="toc" open><summary>On this page</summary>
           <ul>
-            <li><a href="#endpoint">An endpoint</a></li>
+            <li><a href="#endpoint">Building an endpoint</a></li>
             <li><a href="#showcase">Built with CrabPHP</a></li>
             <li><a href="#benchmarks">Benchmarks</a></li>
-            <li><a href="#deploy">Running it</a></li>
-            <li><a href="#ai">AI applications</a></li>
-            <li><a href="#live">Live updates</a></li>
-            <li><a href="#data">Data</a></li>
-            <li><a href="#pages">Pages</a></li>
+            <li><a href="#deploy">Running the server</a></li>
+            <li><a href="#ai">AI apps</a></li>
+            <li><a href="#live">WebSockets</a></li>
+            <li><a href="#data">Database</a></li>
+            <li><a href="#pages">HTML &amp; React pages</a></li>
             <li><a href="#plugins">Plugins</a></li>
-            <li><a href="#agents">Written for agents</a></li>
+            <li><a href="#agents">Coding agents</a></li>
           </ul>
         </details>
       </aside>
@@ -51,7 +51,7 @@ php cua dev</code></pre>
       <p><a href="/docs/installation/">Read the documentation <span aria-hidden="true">→</span></a></p>
 
       <section class="section" aria-labelledby="endpoint">
-        <h2 id="endpoint">An endpoint, start to finish</h2>
+        <h2 id="endpoint">Building an endpoint</h2>
         <p class="muted">Routes map to action classes. Each action declares what it needs: a database, the current user, or a typed input object. Crab validates the input before your code runs and returns a <code>422</code> with error details if validation fails. Tests call your app directly, without booting a server.</p>
         <pre><code class="language-php">// routes/web.php
 Route::post('/orders', PlaceOrder::class);
@@ -126,7 +126,7 @@ $api-&gt;post('/orders', ['sku' =&gt; 'MUG-1', 'quantity' =&gt; 0])-&gt;assertSt
       </section>
 
       <section class="section" aria-labelledby="deploy">
-        <h2 id="deploy">Running it</h2>
+        <h2 id="deploy">Running the server</h2>
         <p class="muted">Crab runs as a long-lived server instead of booting from scratch on every request. Your code loads once and stays in memory. While one request waits on an external API, Redis, or an LLM, the same worker keeps serving other requests. HTTP, queue workers, and the scheduler all start with one command: no PHP-FPM, Supervisor, per-worker systemd units, or cron jobs to configure.</p>
         <pre><code class="language-text">$ php cua start --daemon
 Starting my-app server on http://127.0.0.1:8080
@@ -144,7 +144,7 @@ Starting my-app server on http://127.0.0.1:8080
       </section>
 
       <section class="section" aria-labelledby="ai">
-        <h2 id="ai">AI applications</h2>
+        <h2 id="ai">AI apps</h2>
         <p class="muted">AI apps spend most of their time waiting: for the next token from a model, a tool call to finish, or a person to approve a step. Crab has three packages built for these workloads.</p>
         <h3>Actors</h3>
         <p class="muted">One stateful actor per key, such as a user or a chat room. It handles messages one at a time and keeps its state in memory, so conversation history can live right in the actor instead of a database table.</p>
@@ -198,7 +198,7 @@ $reply = $actors-&gt;ask(Assistant::class, "user:{$user-&gt;id}", [
       </section>
 
       <section class="section" aria-labelledby="live">
-        <h2 id="live">Live updates</h2>
+        <h2 id="live">WebSockets</h2>
         <p class="muted">WebSockets share the same port, routing, and middleware as your API. Authorize a connection in an action, subscribe it to a channel, and push updates from any HTTP request, queue job, or scheduled task. Running multiple servers? Redis syncs messages across them.</p>
         <pre><code class="language-php">// routes/web.php
 Route::websocket('/orders/{id}/live', WatchOrder::class);
@@ -212,7 +212,7 @@ $this-&gt;broadcast-&gt;to('orders.42')-&gt;send(['status' =&gt; 'shipped']);</c
       </section>
 
       <section class="section" aria-labelledby="data">
-        <h2 id="data">Data</h2>
+        <h2 id="data">Database</h2>
         <p class="muted">Connect to MySQL or SQLite with pooled connections. The query builder binds every parameter and returns plain arrays. When you want typed models and relations, add Tide.</p>
         <pre><code class="language-php">$posts = $db-&gt;table('posts')
     -&gt;join('users', 'users.id', 'posts.user_id')
@@ -240,7 +240,7 @@ $author-&gt;save();</code></pre>
       </section>
 
       <section class="section" aria-labelledby="pages">
-        <h2 id="pages">Pages</h2>
+        <h2 id="pages">HTML &amp; React pages</h2>
         <p class="muted">Crab is built for APIs first. If you also need HTML pages, two optional packages cover that. Both are still early.</p>
         <h3>PSX</h3>
         <p class="muted">Put a page’s server-side PHP and React component in one <code>.psx</code> file. PHP loads data and handles actions on the server, while React gets typed props and typed calls back to those actions. Version 0.2, not production-ready.</p>
@@ -324,7 +324,7 @@ return App::configure(__DIR__)
       </section>
 
       <section class="section" aria-labelledby="agents">
-        <h2 id="agents">Written for agents</h2>
+        <h2 id="agents">Built for coding agents</h2>
         <p class="muted">Explicit types, no hidden state, and one clear way to do things. Code that’s easy for people to read is also easy for coding agents to get right.</p>
         <pre><code class="language-text">$ php cua describe routes
 routes
